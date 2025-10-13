@@ -718,6 +718,12 @@ components:
             - ice_giant
             - dwarf
             - super_earth
+          x-enum-descriptions:
+            terrestrial: Rocky planets like Earth and Mars
+            gas_giant: Large planets primarily composed of hydrogen and helium
+            ice_giant: Planets with thick atmospheres of water, methane, and ammonia ice
+            dwarf: Planets not massive enough to clear their orbit
+            super_earth: Rocky planets larger than Earth but smaller than Neptune
           examples:
             - terrestrial
         habitabilityIndex:
