@@ -42,11 +42,27 @@ const store = useWorkspace()
  *
  * This is what we want to use in the future.
  */
-const operation = computed(() =>
-  isWebhook
-    ? document?.webhooks?.[path]?.[method]
-    : document?.paths?.[path]?.[method],
-)
+const operation = computed(() => {
+  // Get the path item (contains path-level parameters and operations)
+  const pathItem = isWebhook
+    ? document?.webhooks?.[path]
+    : document?.paths?.[path]
+
+  // Get the specific operation (GET, POST, PUT, etc.)
+  const operationObject = pathItem?.[method]
+
+  if (!operationObject) return undefined
+
+  // Merge path-level and operation-level parameters per OpenAPI spec
+  // Path-level parameters apply to all operations on this path
+  const pathParameters = pathItem?.parameters ?? []
+  const operationParameters = operationObject.parameters ?? []
+
+  return {
+    ...operationObject,
+    parameters: [...pathParameters, ...operationParameters],
+  }
+})
 
 /**
  * Handle the selection of discriminator in the request body (anyOf, oneOf…)
