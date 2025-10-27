@@ -108,6 +108,13 @@ const schema = computed(() => {
 })
 
 const shouldShowToggle = computed(() => {
+  // Special case: additionalProperties should always be toggleable
+  // This ensures the progressive disclosure works for schemas with 12+ properties
+  if (props.additionalProperties) {
+    return true
+  }
+
+  // Regular case: do not show toggle for noncollapsible or level 0 schemas
   if (props.noncollapsible || props.level === 0) {
     return false
   }
@@ -157,7 +164,7 @@ const handleDiscriminatorChange = (type: string) => {
   <Disclosure
     v-if="typeof value === 'object' && Object.keys(value).length"
     v-slot="{ open }"
-    :defaultOpen="noncollapsible">
+    :defaultOpen="additionalProperties ? false : noncollapsible">
     <div
       class="schema-card"
       :class="[
