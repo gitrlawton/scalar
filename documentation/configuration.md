@@ -942,6 +942,72 @@ Or specify a custom function to sort the operations.
 
 > Note: `method` is the HTTP method of the operation, represented as a lowercase string.
 
+### orderSchemaPropertiesBy?: 'alpha' | 'preserve'
+
+Controls how schema properties are sorted in the rendered documentation.
+
+- `'alpha'`: Sort properties alphabetically (default)
+- `'preserve'`: Preserve the order from the OpenAPI specification
+
+`@default 'alpha'`
+
+```js
+{
+  orderSchemaPropertiesBy: 'preserve'
+}
+```
+
+### orderRequiredPropertiesFirst?: boolean
+
+When enabled, required properties are displayed before optional properties. Works in combination with `orderSchemaPropertiesBy`.
+
+`@default true`
+
+```js
+{
+  orderRequiredPropertiesFirst: false
+}
+```
+
+#### Combined Behavior
+
+These options work together to control property display order:
+
+| orderSchemaPropertiesBy | orderRequiredPropertiesFirst | Display Order                                                                       |
+| ----------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| `'alpha'` (default)     | `true` (default)             | Required properties (alphabetically), then optional properties (alphabetically)     |
+| `'alpha'`               | `false`                      | All properties sorted alphabetically                                                |
+| `'preserve'`            | `true`                       | Required properties (original order), then optional properties (original order)     |
+| `'preserve'`            | `false`                      | All properties in their original order from the OpenAPI specification               |
+
+**Example:** For a schema with properties `zebra`, `beta`, `alpha`, `gamma` where `zebra` and `gamma` are required:
+
+```js
+// Default behavior: gamma, zebra, alpha, beta
+{
+  orderSchemaPropertiesBy: 'alpha',
+  orderRequiredPropertiesFirst: true
+}
+
+// Alphabetical only: alpha, beta, gamma, zebra
+{
+  orderSchemaPropertiesBy: 'alpha',
+  orderRequiredPropertiesFirst: false
+}
+
+// Original order, required first: zebra, gamma, beta, alpha
+{
+  orderSchemaPropertiesBy: 'preserve',
+  orderRequiredPropertiesFirst: true
+}
+
+// Original order: zebra, beta, alpha, gamma
+{
+  orderSchemaPropertiesBy: 'preserve',
+  orderRequiredPropertiesFirst: false
+}
+```
+
 ### theme?: string
 
 You don't like the color scheme? We've prepared some themes for you:

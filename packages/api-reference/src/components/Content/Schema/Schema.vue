@@ -6,8 +6,10 @@ import { computed, inject } from 'vue'
 
 import ScreenReader from '@/components/ScreenReader.vue'
 import type { Schemas } from '@/features/Operation/types/schemas'
+import { useConfig } from '@/hooks/useConfig'
 import { DISCRIMINATOR_CONTEXT } from '@/hooks/useDiscriminator'
 
+import { sortSchemaProperties } from './helpers/sortProperties'
 import SchemaHeading from './SchemaHeading.vue'
 import SchemaProperty from './SchemaProperty.vue'
 
@@ -72,6 +74,9 @@ const discriminator = computed(
   () => discriminatorContext?.value?.selectedType || props.discriminator,
 )
 
+// Access configuration
+const config = useConfig()
+
 /* Returns true if the schema is an object schema */
 const isObjectSchema = (
   schema: unknown,
@@ -113,6 +118,20 @@ const shouldShowToggle = computed(() => {
   }
 
   return true
+})
+
+/** Returns sorted property keys based on configuration */
+const sortedPropertyKeys = computed(() => {
+  if (!schema.value?.properties) {
+    return []
+  }
+
+  return sortSchemaProperties(
+    schema.value.properties,
+    schema.value.required,
+    config.value.orderSchemaPropertiesBy,
+    config.value.orderRequiredPropertiesFirst,
+  )
 })
 
 /** Determines whether to show the schema description */
@@ -246,7 +265,7 @@ const handleDiscriminatorChange = (type: string) => {
             <!-- Regular properties -->
             <template v-if="schema.properties">
               <SchemaProperty
-                v-for="property in Object.keys(schema.properties)"
+                v-for="property in sortedPropertyKeys"
                 :key="property"
                 :compact="compact"
                 :hideHeading="hideHeading"

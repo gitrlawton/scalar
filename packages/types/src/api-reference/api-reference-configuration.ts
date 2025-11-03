@@ -336,6 +336,16 @@ const _apiReferenceConfigurationSchema = apiClientConfigurationSchema.merge(
      */
     pathRouting: pathRoutingSchema.optional(),
     /**
+     * Controls how schema properties are ordered in the display
+     * @default 'alpha'
+     */
+    orderSchemaPropertiesBy: z.enum(['alpha', 'preserve']).optional().default('alpha').catch('alpha'),
+    /**
+     * Whether to show required properties before optional properties
+     * @default true
+     */
+    orderRequiredPropertiesFirst: z.boolean().optional().default(true).catch(true),
+    /**
      * Customize the heading portion of the hash
      * @param heading - The heading object
      * @returns A string ID used to generate the URL hash
