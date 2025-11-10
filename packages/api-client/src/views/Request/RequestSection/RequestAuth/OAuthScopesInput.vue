@@ -27,6 +27,12 @@ const scopes = computed(() =>
 /** An array of the selected scope ids */
 const selectedScopes = computed(() => flow?.selectedScopes || [])
 
+/** Returns true when all available scopes are selected */
+const allScopesSelected = computed(() => {
+  const totalScopes = Object.keys(flow?.scopes ?? {}).length
+  return totalScopes > 0 && selectedScopes.value.length === totalScopes
+})
+
 function setScope(id: string, checked: boolean) {
   // Checked - Add scope to list
   if (checked) {
@@ -50,6 +56,11 @@ function selectAllScopes() {
     Object.keys(flow?.scopes ?? {}),
   )
 }
+
+/** Deselects all scopes by setting selectedScopes to an empty array */
+function deselectAllScopes() {
+  updateScheme(`flows.${flow.type}.selectedScopes`, [])
+}
 </script>
 
 <template>
@@ -72,16 +83,11 @@ function selectAllScopes() {
           </div>
           <div class="flex items-center gap-1.75">
             <ScalarButton
-              v-if="
-                flow?.selectedScopes?.length > 4 &&
-                open &&
-                flow?.selectedScopes?.length <
-                  Object.keys(flow?.scopes ?? {}).length
-              "
+              v-if="flow?.selectedScopes?.length > 4 && open"
               class="text-c-3 hover:bg-b-2 hover:text-c-1 rounded px-1.5"
               size="sm"
-              @click.stop="selectAllScopes">
-              Select All
+              @click.stop="allScopesSelected ? deselectAllScopes() : selectAllScopes()">
+              {{ allScopesSelected ? 'Deselect All' : 'Select All' }}
             </ScalarButton>
             <ScalarIcon
               class="text-c-3 group-hover/scopes-accordion:text-c-2"
