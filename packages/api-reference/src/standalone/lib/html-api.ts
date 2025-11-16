@@ -138,10 +138,14 @@ export function findDataAttributes(doc: Document, configuration: ApiReferenceCon
   /** @deprecated Use the new <script id="api-reference" data-url="/scalar.json" /> API instead. */
   const specUrlElement = doc.querySelector('[data-spec-url]')
 
-  if (configuration?.darkMode) {
+  // Only apply dark/light mode classes when explicitly set
+  // If undefined, let useColorMode handle auto-detection
+  if (configuration?.darkMode === true) {
     doc.body?.classList.add('dark-mode')
-  } else {
+    doc.body?.classList.remove('light-mode')
+  } else if (configuration?.darkMode === false) {
     doc.body?.classList.add('light-mode')
+    doc.body?.classList.remove('dark-mode')
   }
 
   const container = createContainer(doc, specElement || specUrlElement)

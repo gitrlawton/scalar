@@ -143,6 +143,17 @@ describe('html-api', () => {
       findDataAttributes(document, config)
       expect(document.body.classList.contains('light-mode')).toBe(true)
     })
+
+    it('does not add mode class when darkMode is undefined', () => {
+      const config = apiReferenceConfigurationSchema.parse({
+        _integration: 'html',
+        // darkMode is undefined
+      })
+
+      findDataAttributes(document, config)
+      expect(document.body.classList.contains('light-mode')).toBe(false)
+      expect(document.body.classList.contains('dark-mode')).toBe(false)
+    })
   })
 
   describe('getConfigurationFromDataAttributes', () => {
