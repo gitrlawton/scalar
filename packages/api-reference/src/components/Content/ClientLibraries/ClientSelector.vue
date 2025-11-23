@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { Tab } from '@headlessui/vue'
-import { ScalarIcon } from '@scalar/components'
+import {
+  ScalarButton,
+  ScalarCombobox,
+  ScalarIcon,
+  type ScalarComboboxOption,
+  type ScalarComboboxOptionGroup,
+} from '@scalar/components'
+import { ScalarIconCaretDown } from '@scalar/icons'
 import type { TargetId } from '@scalar/types/snippetz'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { useFeaturedHttpClients } from '@/components/Content/ClientLibraries/useFeaturedHttpClients'
 import {
@@ -41,6 +48,54 @@ const isSelectedClient = (language: HttpClientState) => {
     language.clientKey === httpClient.clientKey
   )
 }
+
+/**
+ * Transforms availableTargets into ScalarCombobox option groups format.
+ * Each language/platform becomes a group with its available clients as options.
+ */
+const comboboxOptions = computed<ScalarComboboxOptionGroup[]>(() => {
+  return availableTargets.value.map((target) => ({
+    label: target.title,
+    options: target.clients.map((client) => ({
+      id: JSON.stringify({
+        targetKey: target.key,
+        clientKey: client.client,
+      }),
+      label: getClientTitle({
+        targetKey: target.key,
+        clientKey: client.client,
+      }),
+      targetKey: target.key,
+      clientKey: client.client,
+    })),
+  }))
+})
+
+/**
+ * The currently selected option for the combobox.
+ * This represents the active non-featured client.
+ */
+const selectedOption = computed<ScalarComboboxOption | undefined>(() => {
+  if (!httpClient) return undefined
+
+  return {
+    id: JSON.stringify(httpClient),
+    label: getClientTitle(httpClient),
+    targetKey: httpClient.targetKey,
+    clientKey: httpClient.clientKey,
+  }
+})
+
+/**
+ * Handles client selection from the combobox.
+ * Extracts the targetKey and clientKey from the option and updates the store.
+ */
+const handleClientSelection = (option: ScalarComboboxOption) => {
+  setHttpClient({
+    targetKey: option.targetKey as TargetId,
+    clientKey: option.clientKey as string,
+  })
+}
 </script>
 <template>
   <div
@@ -60,79 +115,59 @@ const isSelectedClient = (language: HttpClientState) => {
       </div>
       <span class="client-libraries-text">{{ getTargetTitle(client) }}</span>
     </Tab>
-    <label
+    <div
       class="client-libraries client-libraries__select"
       :class="{
         'client-libraries__active': httpClient && !isFeatured(httpClient),
       }">
-      <select
+      <ScalarCombobox
         :aria-controls="morePanel"
-        class="language-select"
-        :value="JSON.stringify(httpClient)"
-        @input="
-          (event) =>
-            setHttpClient(JSON.parse((event.target as HTMLSelectElement).value))
-        ">
-        <optgroup
-          v-for="target in availableTargets"
-          :key="target.key"
-          :label="target.title">
-          <option
-            v-for="client in target.clients"
-            :key="client.client"
-            :aria-label="`${target.title} ${getClientTitle({
-              targetKey: target.key,
-              clientKey: client.client,
-            })}`"
-            :value="
-              JSON.stringify({
-                targetKey: target.key,
-                clientKey: client.client,
-              })
-            ">
-            {{
-              getClientTitle({
-                targetKey: target.key,
-                clientKey: client.client,
-              })
-            }}
-          </option>
-        </optgroup>
-      </select>
-      <div
-        aria-hidden="true"
-        class="client-libraries-icon__more">
-        <template v-if="httpClient && !isFeatured(httpClient)">
-          <div :class="`client-libraries-icon__${httpClient.targetKey}`">
-            <ScalarIcon
-              class="client-libraries-icon"
-              :icon="getIconByLanguageKey(httpClient.targetKey)" />
+        :modelValue="selectedOption"
+        :options="comboboxOptions"
+        teleport
+        placement="bottom-end"
+        @update:modelValue="handleClientSelection">
+        <ScalarButton
+          class="client-libraries-combobox-trigger"
+          variant="ghost"
+          fullWidth>
+          <div
+            aria-hidden="true"
+            class="client-libraries-icon__more">
+            <template v-if="httpClient && !isFeatured(httpClient)">
+              <div :class="`client-libraries-icon__${httpClient.targetKey}`">
+                <ScalarIcon
+                  class="client-libraries-icon"
+                  :icon="getIconByLanguageKey(httpClient.targetKey)" />
+              </div>
+            </template>
+            <template v-else>
+              <svg
+                class="client-libraries-icon"
+                height="50"
+                role="presentation"
+                viewBox="0 0 50 50"
+                width="50"
+                xmlns="http://www.w3.org/2000/svg">
+                <g
+                  fill="currentColor"
+                  fill-rule="nonzero">
+                  <path
+                    d="M10.71 25.3a3.87 3.87 0 1 0 7.74 0 3.87 3.87 0 0 0-7.74 0M21.13 25.3a3.87 3.87 0 1 0 7.74 0 3.87 3.87 0 0 0-7.74 0M31.55 25.3a3.87 3.87 0 1 0 7.74 0 3.87 3.87 0 0 0-7.74 0" />
+                </g>
+              </svg>
+            </template>
           </div>
-        </template>
-        <template v-else>
-          <svg
-            class="client-libraries-icon"
-            height="50"
-            role="presentation"
-            viewBox="0 0 50 50"
-            width="50"
-            xmlns="http://www.w3.org/2000/svg">
-            <g
-              fill="currentColor"
-              fill-rule="nonzero">
-              <path
-                d="M10.71 25.3a3.87 3.87 0 1 0 7.74 0 3.87 3.87 0 0 0-7.74 0M21.13 25.3a3.87 3.87 0 1 0 7.74 0 3.87 3.87 0 0 0-7.74 0M31.55 25.3a3.87 3.87 0 1 0 7.74 0 3.87 3.87 0 0 0-7.74 0" />
-            </g>
-          </svg>
-        </template>
-      </div>
-      <span
-        v-if="availableTargets.length"
-        class="client-libraries-text client-libraries-text-more">
-        More
-      </span>
-      <span class="sr-only">Select from all clients</span>
-    </label>
+          <span
+            v-if="availableTargets.length"
+            class="client-libraries-text client-libraries-text-more">
+            More
+          </span>
+          <ScalarIconCaretDown class="client-libraries-caret" />
+          <span class="sr-only">Select from all clients</span>
+        </ScalarButton>
+      </ScalarCombobox>
+    </div>
   </div>
 </template>
 <style scoped>
@@ -244,24 +279,26 @@ const isSelectedClient = (language: HttpClientState) => {
   color: var(--scalar-color-1);
   font-weight: var(--scalar-semibold);
 }
-.client-libraries__select select {
-  background: var(--scalar-background-3);
-  color: var(--scalar-color-2);
-  opacity: 0;
+.client-libraries-combobox-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
   height: 100%;
-  width: 100%;
-  aspect-ratio: 1;
-  position: absolute;
-  top: 0;
-  left: 0;
-  cursor: pointer;
-  z-index: 1;
-  appearance: none;
+  color: inherit;
+  font-size: var(--scalar-small);
+  background: transparent;
   border: none;
 }
-.client-libraries__select:has(select:focus-visible) {
-  border-radius: var(--scalar-radius);
-  box-shadow: inset 0 0 0 1px var(--scalar-color-accent);
+.client-libraries-combobox-trigger:hover {
+  background: transparent;
+}
+.client-libraries-caret {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  opacity: 0.6;
 }
 @media screen and (max-width: 600px) {
   .references-classic .client-libraries {
