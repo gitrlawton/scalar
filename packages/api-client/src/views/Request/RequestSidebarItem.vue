@@ -202,6 +202,16 @@ const isDraftCollection = computed(
     item.value.entity.type === 'collection' && item.value.title === 'Drafts',
 )
 
+/**
+ * Get the total request count for a collection.
+ * This includes all requests in the collection, regardless of nesting in tags.
+ */
+const collectionRequestCount = computed<number>(() => {
+  const collection = collections[uid]
+  if (!collection) return 0
+  return collection.requests.length
+})
+
 const highlightClasses = 'hover:bg-sidebar-b-active indent-padding-left'
 
 /** Due to the nesting, we need a dynamic left offset for hover and active backgrounds */
@@ -500,9 +510,16 @@ const shouldShowItem = computed(() => {
           &hairsp;
         </span>
         <div class="flex flex-1 flex-row justify-between font-medium">
-          <span class="line-clamp-1 w-full text-left break-all">
-            {{ item.title }}
-          </span>
+          <div class="flex flex-1 items-center gap-1 overflow-hidden">
+            <span class="line-clamp-1 text-left break-all">
+              {{ item.title }}
+            </span>
+            <span
+              v-if="collectionRequestCount > 0"
+              class="bg-b-2 text-c-3 inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-medium">
+              {{ collectionRequestCount }}
+            </span>
+          </div>
           <div class="relative flex h-fit justify-end">
             <div
               class="items-center gap-px opacity-0 group-hover:flex group-hover:opacity-100 group-focus-visible:opacity-100 group-has-[:focus-visible]:opacity-100"
