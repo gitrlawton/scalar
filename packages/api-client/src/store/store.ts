@@ -102,6 +102,11 @@ export const createWorkspaceStore = ({
   /** Running request history list */
   const requestHistory = reactive<RequestEvent[]>([])
 
+  /** Clear all request history */
+  const clearRequestHistory = () => {
+    requestHistory.splice(0, requestHistory.length)
+  }
+
   const { importSpecFile, importSpecFromUrl } = importSpecFileFactory(storeContext)
 
   /** Helper function to manage the sidebar width */
@@ -203,6 +208,7 @@ export const createWorkspaceStore = ({
       delete: deleteRequestExample,
     },
     requestHistory,
+    clearRequestHistory,
     securitySchemeMutators: {
       ...securitySchemeMutators,
       rawAdd: securitySchemeMutators.add,
